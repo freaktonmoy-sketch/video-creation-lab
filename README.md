@@ -8,6 +8,10 @@ A workspace for testing and comparing code-based video creation repositories. Ea
 video-creation-lab/
 ├── README.md
 ├── .gitignore
+├── samples/
+│   └── lemo-opuscar/
+│       ├── family-coffee-farm-neon.mp4   # Rendered sample video (7.8 MB)
+│       └── highland-glow-preview.jpg     # Wide street finale still (1080p)
 └── lemo-opuscar/                     # Cloned from https://github.com/lemomo-ai/lemo-opuscar
     ├── .venv/                        # Isolated Python 3.12 virtualenv (core tier)
     ├── node_modules/                 # playwright-core, three
@@ -35,7 +39,9 @@ A toolbox of **99 code-driven film styles** for coding agents—Canvas/WebGL2 re
 - **Environment:** `lemo-opuscar/.venv` (Python 3.12, core packages) + `node_modules/` + Playwright Chromium headless shell + static `ffmpeg 7.0.2` (`~/.local/bin/ffmpeg`).
 - **Example prompt used** (from `lemo-opuscar/README.md`):
   > `Make a film in the Neon Tubes style about the coffee farm my family runs.`
-- **Sample film produced:** *Highland Glow* (`lemo-opuscar/films/family-coffee-farm/out/family-coffee-farm-neon.mp4`) — 16 s, 1920×1080, 24 fps, WebGL2 cylindrical neon glass shader with rain, wet street reflections, frame-switched coffee bean mascot, chaser arrows, and synthesized soundtrack (`-14 LUFS` mastered).
+- **Sample film produced:** *Highland Glow* — [Watch/download `family-coffee-farm-neon.mp4`](samples/lemo-opuscar/family-coffee-farm-neon.mp4) (`16 s`, `1280×720`, `15 fps`, `7.8 MB`, audio mastered to `-14.1 LUFS`). Preview:
+
+  ![Highland Glow preview](samples/lemo-opuscar/highland-glow-preview.jpg)
 
 #### Re-run / reproduce the sample film
 

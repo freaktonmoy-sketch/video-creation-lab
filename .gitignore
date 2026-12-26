@@ -12,7 +12,7 @@ node_modules/
 
 # Cloned third-party video repos live in their own subfolders (ignored here so
 # each keeps its own git history and isolated virtual environment).
-lemo-opuscar/
+/lemo-opuscar/
 
 # Large intermediate media artifacts
 *.wav
