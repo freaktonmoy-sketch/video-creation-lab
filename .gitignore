@@ -1,0 +1,20 @@
+# Python virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Node dependencies
+node_modules/
+
+# OS / editor noise
+.DS_Store
+
+# Cloned third-party video repos live in their own subfolders (ignored here so
+# each keeps its own git history and isolated virtual environment).
+lemo-opuscar/
+
+# Large intermediate media artifacts
+*.wav
+*.tmp
+stills/
