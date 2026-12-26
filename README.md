@@ -111,6 +111,10 @@ sh core/render/mux.sh films/tea-leaf-to-cup-bn/out/video.mp4 films/tea-leaf-to-c
 
   ![99% of the Internet Is Underwater preview](samples/explainer-video/underwater-internet-lemmino-preview.jpg)
 
+- **Comparison film (`vox-halftone` · `16:9` · Same script & Kokoro `bm_george` VO):** *99% of the Internet Is Underwater (Vox Halftone)* — [Watch/download `underwater-internet-vox.mp4`](samples/explainer-video/underwater-internet-vox.mp4) (`58 s`, `1920×1080`, `24 fps`, `48 kHz` stereo AAC, `-14 LUFS`). Recreates the exact same 6-act script with Ben-Day halftone newsprint, yellow `#FFDB26` highlighter strips, seafoam relief map with center fold shadow, **3D telescoping cable cylinder cutaway + magnifier inset**, **3D shaded rotating globe race**, coastal 3D slab anchor break, and upbeat `editorial_pulse` music. Preview:
+
+  ![99% of the Internet Is Underwater (Vox Halftone) preview](samples/explainer-video/underwater-internet-vox-preview.jpg)
+
 ## Adding Another Repo
 
 Clone each new repo into its own subfolder, create a local `.venv` inside it, and add the folder name to `.gitignore`:
