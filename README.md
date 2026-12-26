@@ -12,11 +12,18 @@ video-creation-lab/
 │   └── lemo-opuscar/
 │       ├── family-coffee-farm-neon.mp4   # Sample 1: Neon Tubes (7.8 MB, 720p, 16 s)
 │       ├── highland-glow-preview.jpg     # Wide street finale still (1080p)
-│       ├── tea-leaf-to-cup-iso.mp4       # Sample 2: Isometric Infographic (12 MB, 1080p, 30 s)
-│       └── tea-leaf-to-cup-preview.jpg   # Closing poster infographic still (1080p)
-└── lemo-opuscar/                     # Cloned from https://github.com/lemomo-ai/lemo-opuscar
-    ├── .venv/                        # Isolated Python 3.12 virtualenv (core tier)
-    ├── node_modules/                 # playwright-core, three
+│       ├── tea-leaf-to-cup-iso.mp4       # Sample 2: Isometric Infographic EN (12 MB, 1080p, 30 s)
+│       ├── tea-leaf-to-cup-preview.jpg   # Closing poster infographic still (1080p)
+│       ├── tea-leaf-to-cup-bn.mp4        # Sample 3: Isometric Infographic BN + Voiceover (1080p, 47 s)
+│       └── tea-leaf-to-cup-bn-preview.jpg
+├── bangla-tts-benchmark/                 # Cloned from https://github.com/freaktonmoy-sketch/bangla-tts-benchmark
+│   └── 01-indic-tiny-tts-bengali/
+│       ├── .venv/                        # Isolated Python 3.12 virtualenv (ONNX Runtime CPU)
+│       ├── model/                        # sulabhkatiyar/indic-tiny-tts-bengali (87 MB)
+│       └── tts_bn.py                     # CLI wrapper: female / male Bangla narration (24 kHz)
+└── lemo-opuscar/                         # Cloned from https://github.com/lemomo-ai/lemo-opuscar
+    ├── .venv/                            # Isolated Python 3.12 virtualenv (core + voice / Kokoro)
+    ├── node_modules/                     # playwright-core, three
     └── films/
         └── family-coffee-farm/       # Sample Neon Tubes film ("Highland Glow")
             ├── TREATMENT.md
@@ -49,6 +56,27 @@ A toolbox of **99 code-driven film styles** for coding agents—Canvas/WebGL2 re
 
   ![Two Leaves and a Bud preview](samples/lemo-opuscar/tea-leaf-to-cup-preview.jpg)
 
+- **Sample film 3 (Isometric Infographic — Bangla + Voiceover):** *দুটি পাতা একটি কুঁড়ি (চা: পাতা থেকে কাপ)* — [Watch/download `tea-leaf-to-cup-bn.mp4`](samples/lemo-opuscar/tea-leaf-to-cup-bn.mp4) (`47 s`, `1920×1080`, `24 fps`). Full Bangla typography (`Hind Siliguri`), `indic-tiny-tts-bengali` female narration synced to all 5 stations, and ducked acoustic kalimba/marimba score + material foley. Preview:
+
+  ![দুটি পাতা একটি কুঁড়ি preview](samples/lemo-opuscar/tea-leaf-to-cup-bn-preview.jpg)
+
+#### Voiceover Narration Systems (Language Routing)
+
+| Language | Engine | Location | Voices |
+|---|---|---|---|
+| **Bangla (`bn`)** | [`indic-tiny-tts-bengali`](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-bengali) (ONNX CPU, RTF ~0.18) | `bangla-tts-benchmark/01-indic-tiny-tts-bengali/` (`.venv` + `tts_bn.py`) | `female`, `male` (24 kHz) |
+| **English / other** | **Kokoro** (`kokoro-onnx`, offline Apache 2.0) + `edge-tts` + `faster-whisper` QA | `lemo-opuscar/.venv` (`core/tts/tts.py`, `tts_zh.py`, `asr_check.py`) | `af_bella`, `bf_alice`, `bm_george`, etc. |
+
+```bash
+# Bangla narration (uses indic-tiny-tts-bengali; --voice female|male)
+bangla-tts-benchmark/01-indic-tiny-tts-bengali/.venv/bin/python \
+  bangla-tts-benchmark/01-indic-tiny-tts-bengali/tts_bn.py \
+  lines_bn.json voices_dir --voice female
+
+# English / other narration (uses Kokoro inside lemo-opuscar/.venv)
+lemo-opuscar/.venv/bin/python lemo-opuscar/core/tts/tts.py lines_en.json voices_dir
+```
+
 #### Re-run / reproduce the sample films
 
 ```bash
@@ -61,11 +89,17 @@ LEMO_ANGLE=swiftshader node core/render/events.mjs films/family-coffee-farm
 LEMO_ANGLE=swiftshader node core/render/video.mjs films/family-coffee-farm --fps 24 --workers 4 --out films/family-coffee-farm/out/video.mp4
 sh core/render/mux.sh films/family-coffee-farm/out/video.mp4 films/family-coffee-farm/out/mix.wav films/family-coffee-farm/out/family-coffee-farm-neon.mp4 24 2
 
-# Sample 2: Isometric Infographic (Canvas 2D — fast 1080p!)
+# Sample 2: Isometric Infographic — EN (Canvas 2D)
 node core/render/events.mjs films/tea-leaf-to-cup
 .venv/bin/python films/tea-leaf-to-cup/audio.py
 node core/render/video.mjs films/tea-leaf-to-cup --fps 24 --workers 3 --out films/tea-leaf-to-cup/out/video.mp4
 sh core/render/mux.sh films/tea-leaf-to-cup/out/video.mp4 films/tea-leaf-to-cup/out/mix.wav films/tea-leaf-to-cup/out/tea-leaf-to-cup-iso.mp4 24 0
+
+# Sample 3: Isometric Infographic — BN + Voiceover (Canvas 2D)
+node core/render/events.mjs films/tea-leaf-to-cup-bn
+.venv/bin/python films/tea-leaf-to-cup-bn/audio.py
+node core/render/video.mjs films/tea-leaf-to-cup-bn --fps 24 --workers 4 --out films/tea-leaf-to-cup-bn/out/video.mp4
+sh core/render/mux.sh films/tea-leaf-to-cup-bn/out/video.mp4 films/tea-leaf-to-cup-bn/out/mix.wav films/tea-leaf-to-cup-bn/out/tea-leaf-to-cup-bn.mp4 24 0
 ```
 
 ## Adding Another Repo
