@@ -2,15 +2,14 @@
 
 ## Mandatory Video Delivery Rule (All Future Videos)
 
-Whenever a new video is rendered in this project, ALWAYS follow this exact two-step order:
+Whenever a new video is rendered in this project, ALWAYS follow this exact two-step order — **no HTML wrapper / no `<agent-embed>`**:
 
-1. **Attach the video in chat first so the user can watch it directly inline:**
-   - Copy the full rendered `.mp4` into the conversation's artifact directory.
-   - Create a compact, audio-included inline MP4 preview (`scale=854:480`, `libx264`, `-crf 30`, `-c:a aac -b:a 64k`, `-movflags +faststart`) targeting ~1–2 MB.
-   - Embed it in a self-contained HTML5 `<video controls playsinline>` artifact using `write_to_file` (with `ArtifactMetadata.UserFacing: true`, `RequestFeedback: false`), inject the base64 `data:video/mp4;base64,...` payload, and render it inline via `<agent-embed src="file:///<artifact_path>/<name>-player.html"></agent-embed>`.
-   - Note: `attach_project_resource` does not support `.mp4` uploads in remote mode, so the self-contained `<agent-embed>` HTML5 player is the primary way to watch videos directly in chat.
-2. **Then push the full-resolution `.mp4` and preview still to the GitHub repository so the user can download it:**
-   - Copy the full-res `.mp4` and a `1080p` preview `.jpg` into `samples/<repo-name>/`.
+1. **First, provide the video and preview image directly in chat:**
+   - Share the rendered `.mp4` using a clickable local `file://` markdown link (e.g. `[video-name.mp4](file:///abs/path/to/video-name.mp4)`), which opens natively in the app's video viewer when clicked/tapped.
+   - Copy a crisp preview frame (`.jpg`) into the conversation's artifact directory and embed it directly as a standard markdown image (`![caption](/abs/path/in/artifacts/preview.jpg)`).
+   - Never create an `.html` wrapper or `<agent-embed>` player for video delivery.
+2. **Then push the full-resolution `.mp4` and preview `.jpg` to the GitHub repository so the user can download it:**
+   - Copy both files into `samples/<repo-name>/`.
    - Update `README.md` with the download link and preview image.
    - Commit and push to `origin/main`, and share the direct GitHub link.
 
