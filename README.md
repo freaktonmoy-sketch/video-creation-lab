@@ -102,6 +102,15 @@ node core/render/video.mjs films/tea-leaf-to-cup-bn --fps 24 --workers 4 --out f
 sh core/render/mux.sh films/tea-leaf-to-cup-bn/out/video.mp4 films/tea-leaf-to-cup-bn/out/mix.wav films/tea-leaf-to-cup-bn/out/tea-leaf-to-cup-bn.mp4 24 0
 ```
 
+### 2. [`explainer-video`](https://github.com/doorlessai/explainer-video)
+
+133 viral YouTube explainer & developer-launch templates (*Vox*, *Kurzgesagt*, *3Blue1Brown*, *LEMMiNO*, *Fern*, *Branch Education*, etc.) in pure Three.js & Canvas code, native `16:9` / `9:16`, with built-in `readcheck.mjs` visual QA and `.glb` 3D support.
+
+- **Environment:** `explainer-video/.venv` (Python 3.12) + `node_modules/` + Playwright Chromium.
+- **Sample film (`lemmino-noir-dossier` · `16:9` · English Kokoro `bm_george`):** *99% of the Internet Is Underwater* — [Watch/download `underwater-internet-lemmino.mp4`](samples/explainer-video/underwater-internet-lemmino.mp4) (`58 s`, `1920×1080`, `24 fps`, `-14 LUFS` mastered). 6-act obsidian minimalist dossier with satellite myth hook, global subsea survey map (`LONDON ↔ MUMBAI ↔ DHAKA`), concentric cable cross-section cutaway, Dhaka-to-London latency race, anchor break & backup reroute, dark `docu_drone` bed, and synced Foley cues. Preview:
+
+  ![99% of the Internet Is Underwater preview](samples/explainer-video/underwater-internet-lemmino-preview.jpg)
+
 ## Adding Another Repo
 
 Clone each new repo into its own subfolder, create a local `.venv` inside it, and add the folder name to `.gitignore`:
