@@ -1,126 +1,73 @@
 # Video Creation Lab
 
-A workspace for testing and comparing code-based video creation repositories. Each repository lives in its own isolated folder with its own virtual environment (`.venv/`) so dependencies never clash.
+A clean, organized hub of **code-based video creation skills**, rendered sample videos, full-resolution screenshots, and reproducible film sources—ready to reference directly from other repositories.
 
-## Workspace Layout
+## Repository Structure
 
 ```text
 video-creation-lab/
 ├── README.md
-├── .gitignore
-├── samples/
-│   └── lemo-opuscar/
-│       ├── family-coffee-farm-neon.mp4   # Sample 1: Neon Tubes (7.8 MB, 720p, 16 s)
-│       ├── highland-glow-preview.jpg     # Wide street finale still (1080p)
-│       ├── tea-leaf-to-cup-iso.mp4       # Sample 2: Isometric Infographic EN (12 MB, 1080p, 30 s)
-│       ├── tea-leaf-to-cup-preview.jpg   # Closing poster infographic still (1080p)
-│       ├── tea-leaf-to-cup-bn.mp4        # Sample 3: Isometric Infographic BN + Voiceover (1080p, 47 s)
-│       └── tea-leaf-to-cup-bn-preview.jpg
-├── bangla-tts-benchmark/                 # Cloned from https://github.com/freaktonmoy-sketch/bangla-tts-benchmark
-│   └── 01-indic-tiny-tts-bengali/
-│       ├── .venv/                        # Isolated Python 3.12 virtualenv (ONNX Runtime CPU)
-│       ├── model/                        # sulabhkatiyar/indic-tiny-tts-bengali (87 MB)
-│       └── tts_bn.py                     # CLI wrapper: female / male Bangla narration (24 kHz)
-└── lemo-opuscar/                         # Cloned from https://github.com/lemomo-ai/lemo-opuscar
-    ├── .venv/                            # Isolated Python 3.12 virtualenv (core + voice / Kokoro)
-    ├── node_modules/                     # playwright-core, three
-    └── films/
-        └── family-coffee-farm/       # Sample Neon Tubes film ("Highland Glow")
-            ├── TREATMENT.md
-            ├── index.html
-            ├── film.js
-            ├── audio.py
-            ├── gl.js / lib.js / glyphs.json
-            ├── events.json
-            ├── stills/
-            └── out/
-                ├── mix.wav
-                ├── video.mp4
-                └── family-coffee-farm-neon.mp4
+├── AGENTS.md                        # Delivery workflow rules
+├── .gitignore                       # Ignores local cloned repos, .venv/, node_modules/, *.wav
+├── skills/
+│   ├── lemo-opuscar/                # 99 artistic & craft film styles (Canvas/WebGL2)
+│   │   ├── SKILL.md                 # Skill entry point (reference from any agent/repo)
+│   │   ├── scripts/setup.sh         # Bootstrap & tier installer
+│   │   ├── LICENSE                  # Upstream license
+│   │   ├── README.md                # Full video + screenshot gallery
+│   │   ├── projects/                # Lightweight sources (Neon Tubes, Iso EN, Iso BN)
+│   │   └── results/
+│   │       ├── videos/              # 3 rendered MP4s
+│   │       └── screenshots/         # 19 full-res 1080p stills
+│   └── explainer-video/             # 133 YouTube explainer & dev-launch styles (16:9 & 9:16)
+│       ├── SKILL.md                 # Skill entry point (reference from any agent/repo)
+│       ├── references/              # Style catalog, director playbook, QA, TTS, thumbnails
+│       ├── scripts/                 # Render & thumbnail scripts
+│       ├── LICENSE                  # Upstream MIT license
+│       ├── README.md                # Side-by-side LEMMiNO vs Vox gallery
+│       ├── projects/                # Lightweight sources (LEMMiNO + Vox halftone)
+│       └── results/
+│           ├── videos/              # 2 rendered 58s 1080p MP4s (same script & voice)
+│           └── screenshots/         # 12 full-res 1080p stills
+└── tools/
+    └── bangla-tts/
+        └── tts_bn.py                # CLI wrapper for indic-tiny-tts-bengali (no model weights)
 ```
 
-## Tested Repositories
+---
 
-### 1. [`lemo-opuscar`](https://github.com/lemomo-ai/lemo-opuscar)
+## Published Skills
 
-A toolbox of **99 code-driven film styles** for coding agents—Canvas/WebGL2 rendered frame by frame, original synthesized/sampled scores, and ffmpeg mastering, with no video generation model required.
+| Skill | Upstream Repo | Styles | Best For | Results |
+|---|---|---|---|---|
+| **[`lemo-opuscar`](skills/lemo-opuscar/)** | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | 99 film styles | Artistic, handcrafted, print, painting, craft, Neon Tubes, Isometric Infographic | **3 videos · 19 screenshots** |
+| **[`explainer-video`](skills/explainer-video/)** | [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) | 133 YouTube styles | Viral explainers (*Vox*, *LEMMiNO*, *Kurzgesagt*, *3Blue1Brown*, *Fern*, dev launches), native `16:9` & `9:16` | **2 videos · 12 screenshots** |
 
-- **Environment:** `lemo-opuscar/.venv` (Python 3.12, core packages) + `node_modules/` + Playwright Chromium headless shell + static `ffmpeg 7.0.2` (`~/.local/bin/ffmpeg`).
-- **Example prompt used** (from `lemo-opuscar/README.md`):
-  > `Make a film in the Neon Tubes style about the coffee farm my family runs.`
-- **Sample film 1 (Neon Tubes):** *Highland Glow* — [Watch/download `family-coffee-farm-neon.mp4`](samples/lemo-opuscar/family-coffee-farm-neon.mp4) (`16 s`, `1280×720`, `15 fps`, `7.8 MB`, audio mastered to `-14.1 LUFS`). Preview:
+### Quick Results Index
 
-  ![Highland Glow preview](samples/lemo-opuscar/highland-glow-preview.jpg)
+#### `lemo-opuscar` ([see full gallery →](skills/lemo-opuscar/README.md))
+- **Neon Tubes:** [`family-coffee-farm-neon.mp4`](skills/lemo-opuscar/results/videos/family-coffee-farm-neon.mp4) (`16 s`, `720p`, `7.8 MB`)
+- **Isometric Infographic (EN):** [`tea-leaf-to-cup-iso.mp4`](skills/lemo-opuscar/results/videos/tea-leaf-to-cup-iso.mp4) (`30 s`, `1080p`, `6.7 MB`)
+- **Isometric Infographic (BN + Female VO):** [`tea-leaf-to-cup-bn.mp4`](skills/lemo-opuscar/results/videos/tea-leaf-to-cup-bn.mp4) (`47 s`, `1080p`, `9.3 MB`)
 
-- **Sample film 2 (Isometric Infographic):** *Two Leaves and a Bud (Tea: Leaf to Cup)* — [Watch/download `tea-leaf-to-cup-iso.mp4`](samples/lemo-opuscar/tea-leaf-to-cup-iso.mp4) (`30 s`, `1920×1080`, `24 fps`, `12 MB`, audio mastered to `-13.8 LUFS`). Pure Canvas 2D diorama with 5 serpentine stations (`01 PLUCK` → `02 WITHER` cutaway → `03 ROLL & OXIDIZE` → `04 FIRE & SORT` with `100 g → 22 g` Isotype grid → `05 STEEP` with `90°C` unfurling inset) and acoustic kalimba/marimba score + material foley. Preview:
+#### `explainer-video` ([see full gallery →](skills/explainer-video/README.md))
+- **LEMMiNO Obsidian Dossier (EN + Kokoro `bm_george`):** [`underwater-internet-lemmino.mp4`](skills/explainer-video/results/videos/underwater-internet-lemmino.mp4) (`58 s`, `1080p`, `7.2 MB`)
+- **Vox Editorial Halftone 3D (Same Script & Voice):** [`underwater-internet-vox.mp4`](skills/explainer-video/results/videos/underwater-internet-vox.mp4) (`58 s`, `1080p`, `8.2 MB`)
 
-  ![Two Leaves and a Bud preview](samples/lemo-opuscar/tea-leaf-to-cup-preview.jpg)
+---
 
-- **Sample film 3 (Isometric Infographic — Bangla + Voiceover):** *দুটি পাতা একটি কুঁড়ি (চা: পাতা থেকে কাপ)* — [Watch/download `tea-leaf-to-cup-bn.mp4`](samples/lemo-opuscar/tea-leaf-to-cup-bn.mp4) (`47 s`, `1920×1080`, `24 fps`). Full Bangla typography (`Hind Siliguri`), `indic-tiny-tts-bengali` female narration synced to all 5 stations, and ducked acoustic kalimba/marimba score + material foley. Preview:
+## Voiceover Narration Routing
 
-  ![দুটি পাতা একটি কুঁড়ি preview](samples/lemo-opuscar/tea-leaf-to-cup-bn-preview.jpg)
-
-#### Voiceover Narration Systems (Language Routing)
-
-| Language | Engine | Location | Voices |
+| Language | Engine | Local Repo / Wrapper | Voices |
 |---|---|---|---|
-| **Bangla (`bn`)** | [`indic-tiny-tts-bengali`](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-bengali) (ONNX CPU, RTF ~0.18) | `bangla-tts-benchmark/01-indic-tiny-tts-bengali/` (`.venv` + `tts_bn.py`) | `female`, `male` (24 kHz) |
-| **English / other** | **Kokoro** (`kokoro-onnx`, offline Apache 2.0) + `edge-tts` + `faster-whisper` QA | `lemo-opuscar/.venv` (`core/tts/tts.py`, `tts_zh.py`, `asr_check.py`) | `af_bella`, `bf_alice`, `bm_george`, etc. |
+| **Bangla (`bn`)** | [`indic-tiny-tts-bengali`](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-bengali) (ONNX Runtime CPU, RTF ~0.18) | [`tools/bangla-tts/tts_bn.py`](tools/bangla-tts/tts_bn.py) (from [`bangla-tts-benchmark`](https://github.com/freaktonmoy-sketch/bangla-tts-benchmark)) | `female`, `male` (`24 kHz`) |
+| **English / other** | **Kokoro** (`kokoro-onnx`, offline Apache 2.0) + `edge-tts` + `faster-whisper` QA | `lemo-opuscar/.venv` (`core/tts/tts.py`) | `af_bella`, `bf_alice`, `bm_george`, etc. |
 
-```bash
-# Bangla narration (uses indic-tiny-tts-bengali; --voice female|male)
-bangla-tts-benchmark/01-indic-tiny-tts-bengali/.venv/bin/python \
-  bangla-tts-benchmark/01-indic-tiny-tts-bengali/tts_bn.py \
-  lines_bn.json voices_dir --voice female
+## Referencing Skills from Other Repos
 
-# English / other narration (uses Kokoro inside lemo-opuscar/.venv)
-lemo-opuscar/.venv/bin/python lemo-opuscar/core/tts/tts.py lines_en.json voices_dir
-```
+Copy either folder under `skills/` into your agent's skills directory, or link directly by URL:
 
-#### Re-run / reproduce the sample films
+- `https://github.com/freaktonmoy-sketch/video-creation-lab/tree/main/skills/lemo-opuscar`
+- `https://github.com/freaktonmoy-sketch/video-creation-lab/tree/main/skills/explainer-video`
 
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-cd lemo-opuscar
-
-# Sample 1: Neon Tubes (WebGL2)
-LEMO_ANGLE=swiftshader node core/render/events.mjs films/family-coffee-farm
-.venv/bin/python films/family-coffee-farm/audio.py
-LEMO_ANGLE=swiftshader node core/render/video.mjs films/family-coffee-farm --fps 24 --workers 4 --out films/family-coffee-farm/out/video.mp4
-sh core/render/mux.sh films/family-coffee-farm/out/video.mp4 films/family-coffee-farm/out/mix.wav films/family-coffee-farm/out/family-coffee-farm-neon.mp4 24 2
-
-# Sample 2: Isometric Infographic — EN (Canvas 2D)
-node core/render/events.mjs films/tea-leaf-to-cup
-.venv/bin/python films/tea-leaf-to-cup/audio.py
-node core/render/video.mjs films/tea-leaf-to-cup --fps 24 --workers 3 --out films/tea-leaf-to-cup/out/video.mp4
-sh core/render/mux.sh films/tea-leaf-to-cup/out/video.mp4 films/tea-leaf-to-cup/out/mix.wav films/tea-leaf-to-cup/out/tea-leaf-to-cup-iso.mp4 24 0
-
-# Sample 3: Isometric Infographic — BN + Voiceover (Canvas 2D)
-node core/render/events.mjs films/tea-leaf-to-cup-bn
-.venv/bin/python films/tea-leaf-to-cup-bn/audio.py
-node core/render/video.mjs films/tea-leaf-to-cup-bn --fps 24 --workers 4 --out films/tea-leaf-to-cup-bn/out/video.mp4
-sh core/render/mux.sh films/tea-leaf-to-cup-bn/out/video.mp4 films/tea-leaf-to-cup-bn/out/mix.wav films/tea-leaf-to-cup-bn/out/tea-leaf-to-cup-bn.mp4 24 0
-```
-
-### 2. [`explainer-video`](https://github.com/doorlessai/explainer-video)
-
-133 viral YouTube explainer & developer-launch templates (*Vox*, *Kurzgesagt*, *3Blue1Brown*, *LEMMiNO*, *Fern*, *Branch Education*, etc.) in pure Three.js & Canvas code, native `16:9` / `9:16`, with built-in `readcheck.mjs` visual QA and `.glb` 3D support.
-
-- **Environment:** `explainer-video/.venv` (Python 3.12) + `node_modules/` + Playwright Chromium.
-- **Sample film (`lemmino-noir-dossier` · `16:9` · English Kokoro `bm_george`):** *99% of the Internet Is Underwater* — [Watch/download `underwater-internet-lemmino.mp4`](samples/explainer-video/underwater-internet-lemmino.mp4) (`58 s`, `1920×1080`, `24 fps`, `-14 LUFS` mastered). 6-act obsidian minimalist dossier with satellite myth hook, global subsea survey map (`LONDON ↔ MUMBAI ↔ DHAKA`), concentric cable cross-section cutaway, Dhaka-to-London latency race, anchor break & backup reroute, dark `docu_drone` bed, and synced Foley cues. Preview:
-
-  ![99% of the Internet Is Underwater preview](samples/explainer-video/underwater-internet-lemmino-preview.jpg)
-
-- **Comparison film (`vox-halftone` · `16:9` · Same script & Kokoro `bm_george` VO):** *99% of the Internet Is Underwater (Vox Halftone)* — [Watch/download `underwater-internet-vox.mp4`](samples/explainer-video/underwater-internet-vox.mp4) (`58 s`, `1920×1080`, `24 fps`, `48 kHz` stereo AAC, `-14 LUFS`). Recreates the exact same 6-act script with Ben-Day halftone newsprint, yellow `#FFDB26` highlighter strips, seafoam relief map with center fold shadow, **3D telescoping cable cylinder cutaway + magnifier inset**, **3D shaded rotating globe race**, coastal 3D slab anchor break, and upbeat `editorial_pulse` music. Preview:
-
-  ![99% of the Internet Is Underwater (Vox Halftone) preview](samples/explainer-video/underwater-internet-vox-preview.jpg)
-
-## Adding Another Repo
-
-Clone each new repo into its own subfolder, create a local `.venv` inside it, and add the folder name to `.gitignore`:
-
-```bash
-git clone <repo-url> <repo-name>
-cd <repo-name>
-python3 -m venv .venv
-```
+Local upstream clones (`/lemo-opuscar/`, `/explainer-video/`, `/bangla-tts-benchmark/`), virtual environments (`.venv/`), and `node_modules/` are intentionally gitignored so each keeps its own isolated history and dependencies.

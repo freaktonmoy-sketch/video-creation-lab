@@ -1,0 +1,38 @@
+[
+  {
+    "id": "b1_hook",
+    "voice": "bm_george",
+    "speed": 0.94,
+    "text": "Right now, your message isn't flying through space. Ninety-nine percent of the internet travels along the bottom of the ocean."
+  },
+  {
+    "id": "b2_scale",
+    "voice": "bm_george",
+    "speed": 0.94,
+    "text": "Over five hundred and fifty subsea cables stretch more than one point four million kilometers, enough to circle Earth thirty-five times."
+  },
+  {
+    "id": "b3_cutaway",
+    "voice": "bm_george",
+    "speed": 0.94,
+    "text": "And each deep-sea cable is only as thick as a garden hose. Inside layers of steel, copper, and polyethylene sit glass fibers thinner than a human hair."
+  },
+  {
+    "id": "b4_speed",
+    "voice": "bm_george",
+    "speed": 0.94,
+    "text": "Pulses of laser light cross from Dhaka to London in milliseconds, far faster and cheaper than bouncing off orbit."
+  },
+  {
+    "id": "b5_break",
+    "voice": "bm_george",
+    "speed": 0.94,
+    "text": "The catch? Most breaks aren't caused by sharks or storms. They come from ship anchors and fishing trawlers near the coast."
+  },
+  {
+    "id": "b6_payoff",
+    "voice": "bm_george",
+    "speed": 0.92,
+    "text": "So the next time a video loads instantly, remember: the cloud is actually at the bottom of the sea."
+  }
+]

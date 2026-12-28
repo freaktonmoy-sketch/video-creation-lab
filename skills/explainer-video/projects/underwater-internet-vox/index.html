@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>99% of the Internet Is Underwater — Vox Editorial Halftone</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { createRng, lerp, smoothstep, clamp, Easing, TAU, withAlpha } from "/core/runtime/motion.js";
+
+const DUR = 58.0;
+const CUTS = [0, 9.6, 20.0, 32.0, 40.6, 49.2, 58.0];
+
+const stage = new ExplainerStage({
+  id: "underwater-internet-vox",
+  title: "99% of the Internet Is Underwater (Vox Halftone)",
+  bg: "#183953",
+  fps: 24,
+  duration: DUR,
+  chapters: [
+    "Not in Space",
+    "The Print Map",
+    "3D Cable Cutaway",
+    "3D Globe Race",
+    "Coastal Anchor Break",
+    "The Cloud Is Underwater",
+  ].map((title, i) => ({ title, start: CUTS[i], end: CUTS[i + 1] })),
+  events: [
+    { t: 0.4, sfx: "pop" }, { t: 1.4, sfx: "marker" }, { t: 3.5, sfx: "marker" },
+    { t: 5.0, sfx: "whoosh" }, { t: 9.6, sfx: "paper_flip" }, { t: 11.4, sfx: "marker" },
+    { t: 13.8, sfx: "marker" }, { t: 20.0, sfx: "shutter" }, { t: 22.8, sfx: "click" },
+    { t: 25.0, sfx: "click" }, { t: 27.2, sfx: "click" }, { t: 29.0, sfx: "pop" },
+    { t: 32.0, sfx: "whoosh" }, { t: 34.4, sfx: "chime" }, { t: 40.6, sfx: "paper_flip" },
+    { t: 44.5, sfx: "marker" }, { t: 46.8, sfx: "pop" }, { t: 49.2, sfx: "shutter" },
+    { t: 53.6, sfx: "chime" },
+  ],
+});
+stage.meta.bgm = "editorial_pulse";
+
+const { ctx } = stage;
+
+// Authentic Vox Editorial Halftone & Relief Map palette
+const INK = "#131313";
+const PAPER = "#FFFDF7";
+const NEWS = "#E9DBBE";
+const NEWS_DARK = "#D2C09C";
+const SEA = "#183953";
+const SEA_LIGHT = "#8FB4B4";
+const PLUM = "#231425";
+const YELLOW = "#FFDB26";
+const CORAL = "#E65245";
+const COPPER = "#C97D42";
+const STEEL = "#9FA8B0";
+
+const SANS = 'Arial, "Helvetica Neue", "Liberation Sans", sans-serif';
+const DISPLAY = '"Arial Black", "Helvetica Neue", Arial, sans-serif';
+const SERIF = 'Georgia, "Liberation Serif", "Times New Roman", serif';
+
+// Seeded newsprint grain + Ben-Day halftone pattern tiles
+function makeGrainTile() {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const g = c.getContext("2d");
+  const img = g.createImageData(256, 256);
+  const rng = createRng(2026);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = rng() > 0.5 ? 255 : 20;
+    img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v;
+    img.data[i + 3] = Math.floor(18 * rng());
+  }
+  g.putImageData(img, 0, 0);
+  return ctx.createPattern(c, "repeat");
+}
+function makeHalftoneTile(color = "rgba(19,19,19,0.14)", step = 12, r = 2.4) {
+  const c = document.createElement("canvas");
+  c.width = step * 2; c.height = step * 2;
+  const g = c.getContext("2d");
+  g.fillStyle = color;
+  [[step * 0.5, step * 0.5], [step * 1.5, step * 1.5]].forEach(([x, y]) => {
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  });
+  return ctx.createPattern(c, "repeat");
+}
+const grainPat = makeGrainTile();
+const htDark = makeHalftoneTile("rgba(19,19,19,0.16)", 14, 2.7);
+const htLight = makeHalftoneTile("rgba(255,253,247,0.10)", 14, 2.2);
+const htSea = makeHalftoneTile("rgba(24,57,83,0.18)", 12, 2.2);
+
+function drawPaperOverlay(W, H, alpha = 0.7) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = grainPat;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
+
+// Vox signature highlighter strip (strip leads words!)
+function markStrip(str, x, y, size, maxW, bg = YELLOW, color = INK, prog = 1) {
+  if (prog <= 0.01) return;
+  const f = Easing.easeOutCubic(clamp(prog));
+  ctx.save();
+  ctx.font = `900 ${size}px ${DISPLAY}`;
+  const tw = ctx.measureText(str).width;
+  const sc = Math.min(1, (maxW - 44) / Math.max(1, tw));
+  const w = tw * sc + 46, h = size * sc * 1.24;
+  ctx.shadowColor = "rgba(19,19,19,0.28)";
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = bg;
+  ctx.fillRect(x - (w * f) * 0.5, y - h * 0.5, w * f, h);
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.restore();
+
+  stage.drawText(str, x, y + 2, {
+    family: DISPLAY, weight: 900, size: size * sc, maxWidth: w - 30,
+    align: "center", baseline: "middle", color, alpha: smoothstep(0.22, 0.45, prog),
+  });
+}
+
+// Rounded black place-name tag (classic Vox map chip)
+function placeTag(str, x, y, dotCol = YELLOW) {
+  ctx.save();
+  ctx.font = `700 18px ${SANS}`;
+  const tw = ctx.measureText(str).width;
+  const pw = tw + 30, ph = 32;
+  ctx.fillStyle = INK;
+  ctx.beginPath(); ctx.roundRect(x - pw * 0.5, y - ph * 0.5, pw, ph, 5); ctx.fill();
+  ctx.fillStyle = PAPER;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(str, x, y + 1);
+  // Pin dot underneath
+  ctx.fillStyle = dotCol;
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(x, y + ph * 0.5 + 10, 6, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+function captionCard(str, a, W, H, darkBg = false) {
+  if (a <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.font = `400 28px ${SERIF}`;
+  const tw = ctx.measureText(str).width;
+  const pw = tw + 68, ph = 52;
+  const px = (W - pw) * 0.5, py = H - 72;
+  ctx.shadowColor = "rgba(0,0,0,0.22)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+  ctx.fillStyle = darkBg ? PAPER : INK;
+  ctx.fillRect(px, py - ph * 0.5, pw, ph);
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.fillStyle = YELLOW;
+  ctx.fillRect(px, py - ph * 0.5, 8, ph);
+  ctx.fillStyle = darkBg ? INK : PAPER;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(str, W * 0.5 + 2, py + 1);
+  ctx.restore();
+}
+
+function sectionBadge(num, label, W) {
+  ctx.save();
+  ctx.fillStyle = YELLOW;
+  ctx.fillRect(68, 46, 40, 30);
+  ctx.fillStyle = INK;
+  ctx.font = `900 17px ${DISPLAY}`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(num, 88, 62);
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(108, 46, 260, 30);
+  ctx.fillStyle = INK;
+  ctx.font = `700 14px ${SANS}`;
+  ctx.textAlign = "left";
+  ctx.fillText(label, 120, 62);
+  ctx.restore();
+}
+
+// World polygons for relief map
+const CONTINENTS = [
+  [[-168,66],[-135,70],[-95,70],[-55,52],[-66,44],[-81,25],[-97,22],[-90,10],[-79,9],[-84,18],[-106,20],[-124,42],[-138,59]],
+  [[-78,10],[-60,8],[-35,-6],[-39,-16],[-44,-23],[-58,-38],[-68,-54],[-74,-45],[-71,-18],[-81,-5]],
+  [[-10,36],[-8,44],[2,51],[10,56],[12,64],[28,70],[42,66],[48,46],[28,41],[14,38]],
+  [[-17,15],[-6,35],[11,36],[32,31],[43,12],[51,11],[41,-10],[33,-26],[18,-34],[12,-14],[8,4],[-8,5]],
+  [[28,41],[48,46],[42,66],[85,72],[135,70],[162,62],[142,46],[122,38],[121,24],[108,16],[104,2],[96,16],[90,22],[80,8],[72,22],[60,25],[48,29],[35,33]],
+  [[114,-22],[128,-13],[142,-11],[153,-28],[145,-38],[130,-33],[115,-34]],
+];
+
+const CABLES = [
+  [-74, 40.7, -0.1, 51.5, false], [-80, 25.8, -9.1, 38.7, false],
+  [-43, -22.9, -9.1, 38.7, false], [-0.1, 51.5, 32.5, 31.2, true],
+  [32.5, 31.2, 55.3, 25.2, true], [55.3, 25.2, 72.8, 19.0, true],
+  [72.8, 19.0, 90.4, 23.8, true], [90.4, 23.8, 103.8, 1.3, false],
+  [103.8, 1.3, 139.7, 35.7, false], [103.8, 1.3, 151.2, -33.9, false],
+  [18.4, -33.9, 72.8, 19.0, false], [18.4, -33.9, -9.1, 38.7, false],
+];
+
+// ---------- ACT I: NOT IN SPACE (Plum Studio + Tilted White Print + 3D Halftone Seafloor) ----------
+function sceneHook(u, W, H) {
+  const g = ctx.createRadialGradient(W * 0.5, H * 0.45, 80, W * 0.5, H * 0.45, W * 0.72);
+  g.addColorStop(0, "#35213A"); g.addColorStop(1, PLUM);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = htLight; ctx.fillRect(0, 0, W, H);
+
+  const shift = smoothstep(0.5, 1.7, u);
+  const strike = smoothstep(3.2, 3.8, u);
+  const dive = smoothstep(4.6, 6.2, u);
+
+  // Tilted white-bordered Vox photograph card
+  const cx = lerp(W * 0.5, W * 0.29, shift);
+  const cy = H * 0.49 - dive * 60;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(lerp(-0.04, -0.025, shift));
+  ctx.shadowColor = "rgba(0,0,0,0.48)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(-196, -238, 392, 476);
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  // Photo interior: slate blue sky + Ben-Day halftone + satellite
+  ctx.fillStyle = SEA;
+  ctx.fillRect(-176, -218, 352, 344);
+  ctx.fillStyle = htLight;
+  ctx.fillRect(-176, -218, 352, 344);
+  ctx.save();
+  ctx.translate(0, -52 + Math.sin(u * 1.4) * 5);
+  ctx.rotate(-0.2);
+  ctx.fillStyle = PAPER; ctx.fillRect(-20, -12, 40, 24);
+  ctx.fillStyle = SEA_LIGHT; ctx.fillRect(-84, -15, 52, 30); ctx.fillRect(32, -15, 52, 30);
+  ctx.restore();
+  // Coral marker slash crossing out satellite myth!
+  if (strike > 0.01) {
+    ctx.strokeStyle = CORAL; ctx.lineWidth = 14; ctx.lineCap = "butt";
+    ctx.beginPath();
+    ctx.moveTo(-125, -135); ctx.lineTo(lerp(-125, 125, clamp(strike * 2)), lerp(-135, 35, clamp(strike * 2)));
+    if (strike > 0.5) {
+      const s2 = (strike - 0.5) * 2;
+      ctx.moveTo(125, -135); ctx.lineTo(lerp(125, -125, s2), lerp(-135, 35, s2));
+    }
+    ctx.stroke();
+  }
+  ctx.fillStyle = INK; ctx.font = `900 22px ${DISPLAY}`; ctx.textAlign = "center";
+  ctx.fillText("SATELLITE MYTH", 0, 166);
+  ctx.fillStyle = CORAL; ctx.font = `700 28px ${SANS}`;
+  ctx.fillText("< 1% OF TRAFFIC", 0, 206);
+  ctx.restore();
+
+  // Right monumental highlighter reveal
+  if (shift > 0.1) {
+    stage.drawText("99%", W * 0.67, H * 0.36, {
+      family: DISPLAY, weight: 900, size: 220, maxWidth: 620,
+      align: "center", baseline: "middle", color: YELLOW,
+      shadowColor: "rgba(0,0,0,0.45)", shadowBlur: 24, alpha: smoothstep(0.7, 1.4, u),
+    });
+    markStrip("UNDER THE OCEAN", W * 0.67, H * 0.56, 46, 620, YELLOW, INK, segProg(u, 1.3, 2.0));
+    stage.drawText("Not flying through space.", W * 0.67, H * 0.66, {
+      family: SERIF, style: "italic", size: 32, maxWidth: 600,
+      align: "center", baseline: "middle", color: PAPER, alpha: smoothstep(3.6, 4.5, u),
+    });
+  }
+
+  // 3D halftone ocean-floor cross-section ribbon rising at bottom
+  if (dive > 0.02) {
+    const sy = lerp(H + 100, H * 0.77, dive);
+    ctx.fillStyle = SEA;
+    ctx.fillRect(0, sy, W, H - sy);
+    ctx.fillStyle = NEWS_DARK;
+    ctx.beginPath();
+    ctx.moveTo(0, sy + 44);
+    for (let x = 0; x <= W; x += 60) ctx.lineTo(x, sy + 36 + Math.sin(x * 0.012) * 14);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = YELLOW; ctx.lineWidth = 6;
+    ctx.beginPath();
+    for (let x = 0; x <= W * dive; x += 30) {
+      const yy = sy + 32 + Math.sin(x * 0.012) * 14;
+      x === 0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+
+  sectionBadge("01", "THE SATELLITE MYTH", W);
+  captionCard("99% of the internet travels along the bottom of the ocean.", smoothstep(0.4, 0.9, u) * (1 - smoothstep(8.9, 9.5, u)), W, H, true);
+}
+
+function segProg(u, a, b) { return clamp((u - a) / (b - a)); }
+
+// ---------- ACT II: PRINT CARTOGRAPHY & 3D RELIEF MAP ----------
+function sceneMap(u, W, H) {
+  // Warm newsprint sea plate with seafoam tint + fold shadow
+  ctx.fillStyle = SEA_LIGHT; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = htSea; ctx.fillRect(0, 0, W, H);
+
+  // Subtle folded print shadow down center
+  const fold = ctx.createLinearGradient(W * 0.5 - 32, 0, W * 0.5 + 32, 0);
+  fold.addColorStop(0, "rgba(19,19,19,0)");
+  fold.addColorStop(0.5, "rgba(19,19,19,0.12)");
+  fold.addColorStop(1, "rgba(19,19,19,0)");
+  ctx.fillStyle = fold; ctx.fillRect(W * 0.5 - 32, 0, 64, H);
+
+  const zoom = lerp(4.15, 4.95, smoothstep(0, 10.4, u));
+  const cx = lerp(12, 42, smoothstep(0.5, 9.5, u));
+  const cy = lerp(16, 18, smoothstep(0.5, 9.5, u));
+  const proj = (lo, la) => [W * 0.5 + (lo - cx) * zoom, H * 0.50 - (la - cy) * zoom];
+
+  // Extruded 3D relief drop-shadow under continents!
+  ctx.save();
+  ctx.fillStyle = SEA;
+  for (const poly of CONTINENTS) {
+    ctx.beginPath();
+    poly.forEach(([lo, la], i) => {
+      const [px, py] = proj(lo, la);
+      i ? ctx.lineTo(px + 9, py + 12) : ctx.moveTo(px + 9, py + 12);
+    });
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+
+  // Warm newsprint landmass plates with Ben-Day halftone fill
+  for (const poly of CONTINENTS) {
+    ctx.save();
+    ctx.beginPath();
+    poly.forEach(([lo, la], i) => {
+      const [px, py] = proj(lo, la);
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    });
+    ctx.closePath();
+    ctx.fillStyle = NEWS; ctx.fill();
+    ctx.fillStyle = htDark; ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.restore();
+  }
+
+  // Subsea cables (dark ink backdrop + bold Vox yellow hero trunk!)
+  const drawProg = smoothstep(0.2, 6.2, u);
+  CABLES.forEach(([lo1, la1, lo2, la2, hero], i) => {
+    const p0 = proj(lo1, la1), p1 = proj(lo2, la2);
+    const mx = (p0[0] + p1[0]) * 0.5, my = (p0[1] + p1[1]) * 0.5 + (hero ? 24 : (i % 2 ? 32 : -24));
+    const lp = clamp(drawProg * 1.35 - i * 0.04);
+    if (lp <= 0) return;
+    const steps = 28, maxS = Math.floor(steps * lp);
+    ctx.save();
+    ctx.beginPath();
+    for (let s = 0; s <= maxS; s++) {
+      const k = s / steps, q = 1 - k;
+      const x = q * q * p0[0] + 2 * q * k * mx + k * k * p1[0];
+      const y = q * q * p0[1] + 2 * q * k * my + k * k * p1[1];
+      s === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = hero ? INK : withAlpha(SEA, 0.72);
+    ctx.lineWidth = hero ? 8 : 2.2;
+    ctx.stroke();
+    if (hero) {
+      ctx.strokeStyle = YELLOW; ctx.lineWidth = 4.2; ctx.stroke();
+    }
+    ctx.restore();
+  });
+
+  // Black rounded Vox map place tags
+  const tagSpots = [
+    [-0.1, 51.5, "LONDON", -30],
+    [72.8, 19.0, "MUMBAI", 34],
+    [90.4, 23.8, "DHAKA", -32],
+    [103.8, 1.3, "SINGAPORE", -30],
+  ];
+  tagSpots.forEach(([lo, la, name, dy]) => {
+    const [hx, hy] = proj(lo, la);
+    placeTag(name, hx, hy + dy, name === "DHAKA" || name === "LONDON" ? YELLOW : PAPER);
+  });
+
+  // Highlighter callout stat badges at bottom-left
+  const cables = Math.round(lerp(0, 550, smoothstep(0.6, 3.0, u)));
+  const km = lerp(0, 1.4, smoothstep(2.0, 5.0, u)).toFixed(1);
+  markStrip(`${cables}+ CABLES`, 245, H - 220, 42, 340, YELLOW, INK, segProg(u, 0.8, 1.6));
+  markStrip(`${km}M KM · 35× EARTH`, 305, H - 150, 30, 440, INK, PAPER, segProg(u, 2.2, 3.0));
+
+  sectionBadge("02", "SUBSEA RELIEF MAP", W);
+  captionCard("550+ cables stretch 1.4 million km across the seabed.", smoothstep(0.4, 0.9, u) * (1 - smoothstep(9.7, 10.3, u)), W, H, false);
+}
+
+// ---------- ACT III: 3D TELESCOPING CABLE CUTAWAY + MAGNIFIER ----------
+function sceneCutaway(u, W, H) {
+  ctx.fillStyle = SEA; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = htLight; ctx.fillRect(0, 0, W, H);
+
+  const open = smoothstep(0.4, 2.2, u);
+  const segs = [
+    { x: 240, w: 300, h: 170, col: "#25262B", rim: "#4A4E57", title: "POLYETHYLENE", sub: "20 mm outer sheath", at: 1.5 },
+    { x: 520, w: 280, h: 132, col: STEEL,     rim: "#D4DCE2", title: "STEEL ARMOR",  sub: "Deep-pressure wires", at: 3.2 },
+    { x: 780, w: 260, h: 92,  col: COPPER,    rim: "#E8A86D", title: "COPPER TUBE",  sub: "High-voltage power",  at: 5.0 },
+    { x: 1020, w: 260, h: 48, col: YELLOW,    rim: PAPER,     title: "GLASS FIBERS", sub: "Thinner than a hair", at: 6.8 },
+  ];
+
+  const cy = H * 0.50;
+  segs.forEach((s, i) => {
+    const dx = (i - 1.5) * 42 * open;
+    const xx = s.x + dx;
+    const rx = 38;
+    // 3D cylindrical side shading
+    const cg = ctx.createLinearGradient(0, cy - s.h, 0, cy + s.h);
+    cg.addColorStop(0, s.rim);
+    cg.addColorStop(0.35, s.col);
+    cg.addColorStop(1, "#131313");
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.42)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 12;
+    ctx.fillStyle = cg;
+    ctx.fillRect(xx, cy - s.h, s.w, s.h * 2);
+    ctx.beginPath(); ctx.ellipse(xx + s.w, cy, rx, s.h, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    ctx.strokeRect(xx, cy - s.h, s.w, s.h * 2);
+    ctx.beginPath(); ctx.ellipse(xx + s.w, cy, rx, s.h, 0, 0, TAU); ctx.stroke();
+    // End face detail
+    ctx.fillStyle = s.col;
+    ctx.beginPath(); ctx.ellipse(xx, cy, rx * 0.9, s.h * 0.96, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+
+    // Label callout alternating top & bottom with highlighter strips!
+    const a = segProg(u, s.at - 0.5, s.at + 0.3);
+    const ly = i % 2 === 0 ? cy - s.h - 115 : cy + s.h + 115;
+    if (a > 0.01) {
+      ctx.strokeStyle = PAPER; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(xx + s.w * 0.5, i % 2 === 0 ? cy - s.h : cy + s.h);
+      ctx.lineTo(xx + s.w * 0.5, ly); ctx.stroke();
+      markStrip(s.title, xx + s.w * 0.5, ly, 22, 260, i === 3 ? YELLOW : PAPER, INK, a);
+      stage.drawText(s.sub, xx + s.w * 0.5, ly + (i % 2 === 0 ? -36 : 36), {
+        family: SERIF, style: "italic", size: 19, maxWidth: 260,
+        align: "center", baseline: "middle", color: PAPER, alpha: a,
+      });
+    }
+  });
+
+  // Magnifying glass inset zooming into fiber core!
+  const magA = smoothstep(6.9, 7.6, u);
+  if (magA > 0.01) {
+    const mx = 1580, my = H * 0.48, mr = 148 * Easing.easeOutBack(magA);
+    ctx.save();
+    ctx.strokeStyle = PAPER; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(1320, cy); ctx.lineTo(mx - mr, my); ctx.stroke();
+    ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 28;
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(mx, my, mr - 6, 0, TAU); ctx.clip();
+    const pulse = 0.65 + 0.35 * Math.sin(u * 7);
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * TAU;
+      ctx.fillStyle = withAlpha(YELLOW, pulse);
+      ctx.beginPath(); ctx.arc(mx + Math.cos(ang) * 44, my + Math.sin(ang) * 44, 18, 0, TAU); ctx.fill();
+      ctx.fillStyle = PAPER;
+      ctx.beginPath(); ctx.arc(mx + Math.cos(ang) * 44, my + Math.sin(ang) * 44, 7, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = CORAL;
+    ctx.beginPath(); ctx.arc(mx, my, 10, 0, TAU); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = YELLOW; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.stroke();
+    ctx.restore();
+    stage.drawText("0.009 mm CORE", mx, my + mr + 30, {
+      family: SANS, weight: 900, size: 18, maxWidth: 240,
+      align: "center", baseline: "middle", color: YELLOW, alpha: magA,
+    });
+  }
+
+  sectionBadge("03", "3D CABLE CUTAWAY", W);
+  captionCard("Inside steel & copper sit glass fibers thinner than a hair.", smoothstep(0.4, 0.9, u) * (1 - smoothstep(11.3, 11.9, u)), W, H, true);
+}
+
+// ---------- ACT IV: 3D SPHERICAL GLOBE & SIGNAL RACE ----------
+function sceneGlobeRace(u, W, H) {
+  ctx.fillStyle = NEWS; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = htDark; ctx.fillRect(0, 0, W, H);
+
+  const gx = W * 0.5, gy = H * 0.52, R = 285;
+  // Soft shadow behind globe
+  ctx.save();
+  ctx.fillStyle = "rgba(19,19,19,0.25)";
+  ctx.beginPath(); ctx.ellipse(gx, gy + R + 28, R * 0.85, 26, 0, 0, TAU); ctx.fill();
+
+  // 3D shaded sphere ocean
+  const sg = ctx.createRadialGradient(gx - 95, gy - 95, 40, gx, gy, R);
+  sg.addColorStop(0, "#2A5A7E"); sg.addColorStop(0.65, SEA); sg.addColorStop(1, "#0B1B28");
+  ctx.fillStyle = sg;
+  ctx.beginPath(); ctx.arc(gx, gy, R, 0, TAU); ctx.fill();
+
+  // Wireframe latitude / longitude graticule (rotating gently!)
+  ctx.save();
+  ctx.beginPath(); ctx.arc(gx, gy, R, 0, TAU); ctx.clip();
+  ctx.strokeStyle = "rgba(143,180,180,0.28)"; ctx.lineWidth = 1.4;
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const yy = gy - Math.sin(lat * Math.PI / 180) * R;
+    const rw = Math.cos(lat * Math.PI / 180) * R;
+    ctx.beginPath(); ctx.ellipse(gx, yy, rw, rw * 0.14, 0, 0, TAU); ctx.stroke();
+  }
+  const spin = u * 0.08;
+  for (let k = 0; k < 6; k++) {
+    const ph = k * (Math.PI / 6) + spin;
+    ctx.beginPath(); ctx.ellipse(gx, gy, Math.abs(Math.cos(ph)) * R, R, 0, 0, TAU); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle = INK; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(gx, gy, R, 0, TAU); ctx.stroke();
+
+  // Endpoints: London (left-up) -> Dhaka (right-mid)
+  const pLon = [gx - 155, gy - 90], pDha = [gx + 175, gy + 28];
+  const pSat = clamp((u - 0.8) / 6.0);
+  const pFib = clamp((u - 0.8) / 1.45);
+
+  // High looping satellite path
+  ctx.strokeStyle = withAlpha(INK, 0.5); ctx.lineWidth = 2.8; ctx.setLineDash([8, 8]);
+  ctx.beginPath(); ctx.moveTo(pDha[0], pDha[1]); ctx.quadraticCurveTo(gx + 20, gy - R - 175, pLon[0], pLon[1]); ctx.stroke();
+  ctx.setLineDash([]);
+  const qs = 1 - pSat;
+  const sx = qs*qs*pDha[0] + 2*qs*pSat*(gx + 20) + pSat*pSat*pLon[0];
+  const sy = qs*qs*pDha[1] + 2*qs*pSat*(gy - R - 175) + pSat*pSat*pLon[1];
+  ctx.fillStyle = CORAL; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(sx, sy, 11, 0, TAU); ctx.fill(); ctx.stroke();
+
+  // Hugging-seafloor yellow highlighter fiber arc!
+  ctx.strokeStyle = INK; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(pDha[0], pDha[1]); ctx.quadraticCurveTo(gx + 10, gy + 38, pLon[0], pLon[1]); ctx.stroke();
+  ctx.strokeStyle = YELLOW; ctx.lineWidth = 5;
+  ctx.beginPath();
+  for (let i = 0; i <= Math.floor(30 * pFib); i++) {
+    const k = i / 30, q = 1 - k;
+    const fx = q*q*pDha[0] + 2*q*k*(gx + 10) + k*k*pLon[0];
+    const fy = q*q*pDha[1] + 2*q*k*(gy + 38) + k*k*pLon[1];
+    i === 0 ? ctx.moveTo(fx, fy) : ctx.lineTo(fx, fy);
+  }
+  ctx.stroke();
+
+  placeTag("LONDON", pLon[0] - 46, pLon[1] - 32, YELLOW);
+  placeTag("DHAKA", pDha[0] + 44, pDha[1] - 30, YELLOW);
+
+  // Side scoreboard highlighter strips
+  markStrip(`FIBER: ${Math.round(pFib * 140)} ms`, 290, H * 0.44, 34, 360, YELLOW, INK, 1);
+  markStrip(`SATELLITE: ${Math.round(pSat * 600)} ms`, 290, H * 0.56, 30, 380, INK, PAPER, 1);
+  if (pFib >= 0.99) {
+    markStrip("4× FASTER!", W - 280, H * 0.48, 42, 320, YELLOW, INK, segProg(u, 2.2, 2.8));
+  }
+  ctx.restore();
+
+  sectionBadge("04", "DHAKA → LONDON RACE", W);
+  captionCard("Laser light crosses Dhaka to London in ~140 ms.", smoothstep(0.4, 0.9, u) * (1 - smoothstep(7.9, 8.5, u)), W, H, false);
+}
+
+// ---------- ACT V: 3D COASTAL SHELF & ANCHOR STRIKE ----------
+function sceneBreak(u, W, H) {
+  ctx.fillStyle = NEWS; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = htDark; ctx.fillRect(0, 0, W, H);
+
+  const hitT = 3.9, hit = u >= hitT;
+  const shake = hit && u < hitT + 0.45 ? Math.sin(u * 85) * 7 * (1 - (u - hitT) / 0.45) : 0;
+
+  ctx.save();
+  ctx.translate(shake, 0);
+
+  // 3D ocean slab cutaway block
+  const bx = 140, bw = W - 280, seaY = 320, floorY = 640;
+  ctx.fillStyle = SEA;
+  ctx.fillRect(bx, seaY, bw, floorY - seaY);
+  ctx.fillStyle = htLight;
+  ctx.fillRect(bx, seaY, bw, floorY - seaY);
+  // Extruded sand/soil seabed block
+  ctx.fillStyle = NEWS_DARK;
+  ctx.fillRect(bx, floorY, bw, 130);
+  ctx.fillStyle = "#B8A27A";
+  ctx.fillRect(bx, floorY + 130, bw, 46);
+  ctx.strokeStyle = INK; ctx.lineWidth = 4;
+  ctx.strokeRect(bx, seaY, bw, floorY - seaY + 176);
+
+  // Main cable on seabed (snaps cleanly at hitT!)
+  ctx.strokeStyle = INK; ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(bx + 30, floorY - 6); ctx.lineTo(W * 0.5 - (hit ? 34 : 0), floorY - 6);
+  if (hit) ctx.moveTo(W * 0.5 + 34, floorY - 6);
+  ctx.lineTo(bx + bw - 30, floorY - 6);
+  ctx.stroke();
+  ctx.strokeStyle = hit ? withAlpha(YELLOW, 0.4) : YELLOW; ctx.lineWidth = 5;
+  ctx.stroke();
+
+  // Rerouted backup arcs when cable breaks!
+  if (hit) {
+    const rr = smoothstep(hitT + 0.25, hitT + 1.4, u);
+    ctx.strokeStyle = withAlpha(SEA_LIGHT, rr); ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(bx + 30, floorY - 6);
+    ctx.quadraticCurveTo(W * 0.5, floorY + 148, bx + bw - 30, floorY - 6);
+    ctx.stroke();
+    markStrip("TRAFFIC REROUTED", W * 0.5, floorY + 110, 26, 360, SEA_LIGHT, INK, rr);
+  }
+
+  // Stylized Vox ship + dragging anchor
+  const sx = lerp(bx + 260, W * 0.54, smoothstep(0.5, 4.6, u));
+  ctx.fillStyle = PAPER; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(sx - 92, seaY - 4); ctx.lineTo(sx + 106, seaY - 4); ctx.lineTo(sx + 78, seaY - 42); ctx.lineTo(sx - 72, seaY - 42); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = CORAL; ctx.fillRect(sx - 24, seaY - 82, 48, 40); ctx.strokeRect(sx - 24, seaY - 82, 48, 40);
+
+  const ay = lerp(seaY + 40, floorY - 8, smoothstep(1.0, 3.6, u));
+  ctx.strokeStyle = INK; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(sx - 24, seaY); ctx.lineTo(sx - 24, ay); ctx.stroke();
+  ctx.strokeStyle = CORAL; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(sx - 24, ay - 8, 22, 0.2, Math.PI - 0.2); ctx.stroke();
+
+  if (hit) {
+    markStrip("ANCHOR STRIKE · ~70%", W * 0.5, floorY - 110, 36, 520, CORAL, PAPER, segProg(u, hitT, hitT + 0.45));
+  }
+  ctx.restore();
+
+  sectionBadge("05", "COASTAL BREAK & REROUTE", W);
+  captionCard("Most breaks come from ship anchors and fishing trawlers.", smoothstep(0.4, 0.9, u) * (1 - smoothstep(7.9, 8.5, u)), W, H, false);
+}
+
+// ---------- ACT VI: EDITORIAL PAYOFF ----------
+function sceneEpilogue(u, W, H) {
+  const g = ctx.createRadialGradient(W * 0.5, H * 0.45, 80, W * 0.5, H * 0.45, W * 0.72);
+  g.addColorStop(0, "#35213A"); g.addColorStop(1, PLUM);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = htLight; ctx.fillRect(0, 0, W, H);
+
+  // Tilted white-bordered closing print card
+  ctx.save();
+  ctx.translate(W * 0.5, H * 0.49);
+  ctx.rotate(-0.012);
+  ctx.shadowColor = "rgba(0,0,0,0.48)"; ctx.shadowBlur = 45; ctx.shadowOffsetY = 20;
+  ctx.fillStyle = PAPER; ctx.fillRect(-520, -230, 1040, 460);
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.fillStyle = htDark; ctx.fillRect(-520, -230, 1040, 460);
+  ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.strokeRect(-520, -230, 1040, 460);
+  ctx.restore();
+
+  markStrip("THE CLOUD", W * 0.5, H * 0.39, 64, 560, INK, PAPER, segProg(u, 0.4, 1.3));
+  markStrip("IS UNDERWATER.", W * 0.5, H * 0.53, 72, 780, YELLOW, INK, segProg(u, 1.8, 2.8));
+  stage.drawText("550+ cables · 1.4 million km · 99% of global traffic.", W * 0.5, H * 0.65, {
+    family: SERIF, style: "italic", size: 28, maxWidth: 820,
+    align: "center", baseline: "middle", color: INK, alpha: smoothstep(3.2, 4.2, u),
+  });
+
+  sectionBadge("06", "THE TAKEAWAY", W);
+}
+
+// ---------- Deterministic stage loop ----------
+stage.start((t, st) => {
+  const { W, H } = st;
+  if (t < CUTS[1]) sceneHook(t - CUTS[0], W, H);
+  else if (t < CUTS[2]) sceneMap(t - CUTS[1], W, H);
+  else if (t < CUTS[3]) sceneCutaway(t - CUTS[2], W, H);
+  else if (t < CUTS[4]) sceneGlobeRace(t - CUTS[3], W, H);
+  else if (t < CUTS[5]) sceneBreak(t - CUTS[4], W, H);
+  else sceneEpilogue(t - CUTS[5], W, H);
+
+  // Snappy editorial flash/wipe cuts
+  for (let i = 1; i < CUTS.length - 1; i++) {
+    const d = Math.abs(t - CUTS[i]);
+    if (d < 0.14) {
+      ctx.fillStyle = withAlpha(YELLOW, (1 - d / 0.14) * 0.55);
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+  drawPaperOverlay(W, H, 0.65);
+});
+</script>
+</body>
+</html>
