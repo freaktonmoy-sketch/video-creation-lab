@@ -18,26 +18,37 @@ video-creation-lab/
 │   └── results/
 │       ├── videos/                  # 3 rendered MP4s
 │       └── screenshots/             # 19 full-res 1080p stills
-└── explainer-video/                 # 133 YouTube explainer & dev-launch styles (16:9 & 9:16)
-    ├── SKILL.md                     # Skill entry point (reference from any agent/repo)
-    ├── references/                  # Style catalog, director playbook, QA, TTS, thumbnails
-    ├── scripts/                     # Render & thumbnail scripts
-    ├── LICENSE                      # Upstream MIT license
-    ├── README.md                    # Side-by-side LEMMiNO vs Vox gallery
-    ├── projects/                    # Lightweight sources (LEMMiNO + Vox halftone)
+├── explainer-video/                 # 133 YouTube explainer & dev-launch styles (16:9 & 9:16)
+│   ├── SKILL.md                     # Skill entry point (reference from any agent/repo)
+│   ├── references/                  # Style catalog, director playbook, QA, TTS, thumbnails
+│   ├── scripts/                     # Render & thumbnail scripts
+│   ├── LICENSE                      # Upstream MIT license
+│   ├── README.md                    # Side-by-side LEMMiNO vs Vox gallery
+│   ├── projects/                    # Lightweight sources (LEMMiNO + Vox halftone)
+│   └── results/
+│       ├── videos/                  # 2 rendered 58s 1080p MP4s (same script & voice)
+│       └── screenshots/             # 12 full-res 1080p stills
+└── vox-ai-motion-graphics-generator/ # Torn-paper Vox collage pipeline (native MuAPI; local Kokoro adaptation)
+    ├── SKILL.md                     # Skill entry point (muapi-director)
+    ├── references/                  # Beat layer, prompt guide, voices
+    ├── examples/                    # Sample beats.json
+    ├── scripts/                     # Upstream scripts (styles.py, text_overlay.py, assemble.py, etc.)
+    ├── README.md                    # MUAPI note, local adaptation table, 6-still gallery
+    ├── projects/underwater-internet/ # beats.json, assemble_local.py, 6 collage keyframes
     └── results/
-        ├── videos/                  # 2 rendered 58s 1080p MP4s (same script & voice)
-        └── screenshots/             # 12 full-res 1080p stills
+        ├── videos/                  # 1 rendered 58s 1080p MP4 (same script & voice)
+        └── screenshots/             # 6 full-res 1080p captioned stills
 ```
 
 ---
 
 ## Published Skills
 
-| Skill | Upstream Repo | Styles | Best For | Results |
-|---|---|---|---|---|
-| **[`lemo-opuscar`](lemo-opuscar/)** | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | 99 film styles | Artistic, handcrafted, print, painting, craft, Neon Tubes, Isometric Infographic | **3 videos · 19 screenshots** |
-| **[`explainer-video`](explainer-video/)** | [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) | 133 YouTube styles | Viral explainers (*Vox*, *LEMMiNO*, *Kurzgesagt*, *3Blue1Brown*, *Fern*, dev launches), native `16:9` & `9:16` | **2 videos · 12 screenshots** |
+| Skill | Upstream Repo | Styles / Mode | Cost / Engine | Best For | Results |
+|---|---|---|---|---|---|
+| **[`lemo-opuscar`](lemo-opuscar/)** | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | 99 film styles | `$0` local (Canvas/WebGL2 + ffmpeg) | Artistic, handcrafted, print, painting, craft, Neon Tubes, Isometric Infographic | **3 videos · 19 screenshots** |
+| **[`explainer-video`](explainer-video/)** | [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) | 133 YouTube styles | `$0` local (HTML/Canvas + ffmpeg) | Viral explainers (*Vox*, *LEMMiNO*, *Kurzgesagt*, *3Blue1Brown*, *Fern*, dev launches) | **2 videos · 12 screenshots** |
+| **[`vox-ai-motion-graphics-generator`](vox-ai-motion-graphics-generator/)** | [Anil-matcha/vox-ai-motion-graphics-generator](https://github.com/Anil-matcha/vox-ai-motion-graphics-generator) | Torn-paper collage (A/B/C-roll) | Cloud `MUAPI_API_KEY` *(local test used `generate_image` + ffmpeg + Kokoro)* | Magazine/editorial torn-paper collage posters with paper-card captions | **1 video · 6 screenshots** |
 
 ### Quick Results Index
 
@@ -50,6 +61,9 @@ video-creation-lab/
 - **LEMMiNO Obsidian Dossier (EN + Kokoro `bm_george`):** [`underwater-internet-lemmino.mp4`](explainer-video/results/videos/underwater-internet-lemmino.mp4) (`58 s`, `1080p`, `7.2 MB`)
 - **Vox Editorial Halftone 3D (Same Script & Voice):** [`underwater-internet-vox.mp4`](explainer-video/results/videos/underwater-internet-vox.mp4) (`58 s`, `1080p`, `8.2 MB`)
 
+#### `vox-ai-motion-graphics-generator` ([see full gallery →](vox-ai-motion-graphics-generator/README.md))
+- **Vox Torn-Paper Collage (Same Script & Kokoro `bm_george` Voice):** [`underwater-internet-collage.mp4`](vox-ai-motion-graphics-generator/results/videos/underwater-internet-collage.mp4) (`58 s`, `1080p`, `9.3 MB`)
+
 ---
 
 ## Voiceover Narration Routing
@@ -61,9 +75,10 @@ video-creation-lab/
 
 ## Referencing Skills from Other Repos
 
-Copy either folder directly into your agent's skills directory, or link by URL:
+Copy any folder directly into your agent's skills directory, or link by URL:
 
 - `https://github.com/freaktonmoy-sketch/video-creation-lab/tree/main/lemo-opuscar`
 - `https://github.com/freaktonmoy-sketch/video-creation-lab/tree/main/explainer-video`
+- `https://github.com/freaktonmoy-sketch/video-creation-lab/tree/main/vox-ai-motion-graphics-generator`
 
 Local upstream clones, virtual environments (`.venv/`), and `node_modules/` are kept inside gitignored `.clones/` so each keeps its own isolated history and dependencies.

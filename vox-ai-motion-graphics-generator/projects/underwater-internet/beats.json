@@ -1,0 +1,204 @@
+{
+  "project": "underwater-internet-collage",
+  "topic": "99% of the Internet Is Underwater (Vox paper-collage comparison)",
+  "language": "en",
+  "aspect": "16:9",
+  "style": "collage",
+  "theme": "newsprint-editorial",
+  "caption_style": "paper",
+  "arc": "hook_payoff",
+  "image_model": "local-generate_image (substituted for MUAPI_API_KEY flux-dev/nano-banana-2)",
+  "video_model": "local-ffmpeg-ken-burns (substituted for MUAPI_API_KEY veo3.1-image-to-video)",
+  "voice": {
+    "engine": "kokoro-onnx",
+    "voice_id": "bm_george",
+    "language": "en",
+    "speed": 0.94
+  },
+  "music": "editorial_pulse (shared 58.0s mix with underwater-internet-vox)",
+  "watermark": "",
+  "total_dur": 58.0,
+  "beats": [
+    {
+      "id": 1,
+      "slug": "b1_hook",
+      "title_en": "99%",
+      "bg": "aged newsprint halftone cream",
+      "feel": "surprising, tactile, investigative",
+      "hook": "myth_bust",
+      "start": 0.0,
+      "dur": 9.6,
+      "vo_start": 0.5,
+      "narration_dur": 8.575,
+      "keyframe_path": "keyframes/kf_1.jpg",
+      "clip_path": "clips/clip_1.mp4",
+      "audio_path": "../../../explainer-video/projects/underwater-internet/voices/b1_hook.wav",
+      "narration": "Right now, your message isn't flying through space. Ninety-nine percent of the internet travels along the bottom of the ocean.",
+      "caption_cues": [
+        "Right now, your message isn't flying through space.",
+        "99% of the internet travels along the ocean floor."
+      ],
+      "shots": [
+        {
+          "id": "a",
+          "dur": 9.6,
+          "title": true,
+          "shot_size": "WIDE",
+          "camera_move": "push_in",
+          "transition_out": "smoothleft",
+          "scene": "halftone vintage satellite crossed out with bold red ink X, giant distressed 99% paper cutout, torn blue ocean waves over glowing yellow fiber-optic cable"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "slug": "b2_scale",
+      "title_en": "550+ CABLES",
+      "bg": "seafoam vintage broadsheet map",
+      "feel": "expansive, cartographic, authoritative",
+      "start": 9.6,
+      "dur": 10.4,
+      "vo_start": 9.8,
+      "narration_dur": 9.612,
+      "keyframe_path": "keyframes/kf_2.jpg",
+      "clip_path": "clips/clip_2.mp4",
+      "audio_path": "../../../explainer-video/projects/underwater-internet/voices/b2_scale.wav",
+      "narration": "Over five hundred and fifty subsea cables stretch more than one point four million kilometers, enough to circle Earth thirty-five times.",
+      "caption_cues": [
+        "Over 550 subsea cables stretch 1.4 million km —",
+        "enough to circle Earth thirty-five times."
+      ],
+      "shots": [
+        {
+          "id": "a",
+          "dur": 10.4,
+          "title": true,
+          "shot_size": "WIDE",
+          "camera_move": "pan_right",
+          "transition_out": "fade",
+          "scene": "folded broadsheet vintage world map linking London, Mumbai, and Dhaka with taped dashed red subsea cable routes and 550+ CABLES · 1.4M KM stamp"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "slug": "b3_cutaway",
+      "title_en": "INSIDE THE CABLE",
+      "bg": "warm mustard broadsheet editorial",
+      "feel": "analytical, crisp, tactile diagram",
+      "start": 20.0,
+      "dur": 12.0,
+      "vo_start": 20.2,
+      "narration_dur": 11.239,
+      "keyframe_path": "keyframes/kf_3.jpg",
+      "clip_path": "clips/clip_3.mp4",
+      "audio_path": "../../../explainer-video/projects/underwater-internet/voices/b3_cutaway.wav",
+      "narration": "And each deep-sea cable is only as thick as a garden hose. Inside layers of steel, copper, and polyethylene sit glass fibers thinner than a human hair.",
+      "caption_cues": [
+        "Each deep-sea cable is only as thick as a garden hose.",
+        "Inside steel, copper & plastic sit hair-thin glass fibers."
+      ],
+      "shots": [
+        {
+          "id": "a",
+          "dur": 12.0,
+          "title": true,
+          "shot_size": "CLOSE",
+          "camera_move": "zoom_out",
+          "transition_out": "smoothleft",
+          "scene": "peeled layered cutaway illustration showing outer polyethylene sheath, steel armor wires, copper tube, and glowing red optical fiber core"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "slug": "b4_speed",
+      "title_en": "140 ms",
+      "bg": "split blue-black newsprint broadsheet",
+      "feel": "crisp, kinetic, comparative",
+      "start": 32.0,
+      "dur": 8.6,
+      "vo_start": 32.2,
+      "narration_dur": 7.781,
+      "keyframe_path": "keyframes/kf_4.jpg",
+      "clip_path": "clips/clip_4.mp4",
+      "audio_path": "../../../explainer-video/projects/underwater-internet/voices/b4_speed.wav",
+      "narration": "Pulses of laser light cross from Dhaka to London in milliseconds, far faster and cheaper than bouncing off orbit.",
+      "caption_cues": [
+        "Laser light crosses Dhaka to London in milliseconds —",
+        "far faster and cheaper than bouncing off orbit."
+      ],
+      "shots": [
+        {
+          "id": "a",
+          "dur": 8.6,
+          "title": true,
+          "shot_size": "MEDIUM",
+          "camera_move": "push_in_right",
+          "transition_out": "fade",
+          "scene": "split torn-paper broadsheet comparing a slow dotted satellite arc against a blazing yellow-red 140 ms laser beam between Dhaka and London"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "slug": "b5_break",
+      "title_en": "BREAK!",
+      "bg": "torn navy sea and kraft seabed",
+      "feel": "tense, stark, surprising",
+      "start": 40.6,
+      "dur": 8.6,
+      "vo_start": 40.8,
+      "narration_dur": 7.84,
+      "keyframe_path": "keyframes/kf_5.jpg",
+      "clip_path": "clips/clip_5.mp4",
+      "audio_path": "../../../explainer-video/projects/underwater-internet/voices/b5_break.wav",
+      "narration": "The catch? Most breaks aren't caused by sharks or storms. They come from ship anchors and fishing trawlers near the coast.",
+      "caption_cues": [
+        "Most breaks aren't caused by sharks or storms.",
+        "Ship anchors and fishing trawlers near the coast."
+      ],
+      "shots": [
+        {
+          "id": "a",
+          "dur": 8.6,
+          "title": true,
+          "shot_size": "MEDIUM",
+          "camera_move": "tilt_down",
+          "transition_out": "dissolve",
+          "scene": "engraved cargo ship dropping rusted-red anchor snapping the yellow subsea cable with red BREAK! rubber stamp while a teal backup cable runs underneath"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "slug": "b6_payoff",
+      "title_en": "UNDER THE SEA",
+      "bg": "sunburst newsprint over deep indigo ocean",
+      "feel": "memorable, wry, resonant",
+      "start": 49.2,
+      "dur": 8.8,
+      "vo_start": 49.4,
+      "narration_dur": 6.821,
+      "keyframe_path": "keyframes/kf_6.jpg",
+      "clip_path": "clips/clip_6.mp4",
+      "audio_path": "../../../explainer-video/projects/underwater-internet/voices/b6_payoff.wav",
+      "narration": "So the next time a video loads instantly, remember: the cloud is actually at the bottom of the sea.",
+      "caption_cues": [
+        "Next time a video loads instantly, remember:",
+        "the cloud is actually at the bottom of the sea."
+      ],
+      "shots": [
+        {
+          "id": "a",
+          "dur": 8.8,
+          "title": true,
+          "shot_size": "WIDE",
+          "camera_move": "slow_pullback",
+          "transition_out": "none",
+          "scene": "ransom-note UNDER THE SEA headline above a white crumpled-paper cloud tethered by yellow cables beneath torn ocean waves and halftone coral"
+        }
+      ]
+    }
+  ]
+}
