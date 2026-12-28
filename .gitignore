@@ -10,11 +10,8 @@ node_modules/
 # OS / editor noise
 .DS_Store
 
-# Cloned third-party video repos live in their own subfolders (ignored here so
-# each keeps its own git history and isolated virtual environment).
-/lemo-opuscar/
-/bangla-tts-benchmark/
-/explainer-video/
+# Local upstream repo clones (keep their own git histories and isolated venvs)
+/.clones/
 
 # Large intermediate media artifacts
 *.wav

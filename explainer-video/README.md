@@ -7,10 +7,10 @@ Published copy of the [`doorlessai/explainer-video`](https://github.com/doorless
 - **Skill entry point:** [`SKILL.md`](SKILL.md)
 - **Reference guides:** [`references/`](references/) (`style-catalog.md`, `director-playbook.md`, `retention-hooks.md`, `dual-aspect-qa.md`, `audio-tts-guide.md`, `thumbnails.md`)
 - **Helper scripts:** [`scripts/`](scripts/) (`quick-render.sh`, `thumbnail.mjs`, `thumbnail-jpeg.swift`, `thumbnail.test.mjs`)
-- **Direct link:** `https://github.com/freaktonmoy-sketch/video-creation-lab/tree/main/skills/explainer-video`
+- **Direct link:** `https://github.com/freaktonmoy-sketch/video-creation-lab/tree/main/explainer-video`
 - **Manual copy into any agent's skills directory:**
   ```sh
-  cp -r skills/explainer-video ~/.your-agent/skills/explainer-video
+  cp -r explainer-video ~/.your-agent/skills/explainer-video
   ```
 - Note: On first standalone use, `SKILL.md` clones the runtime engine (`core/runtime/`, `node_modules/three`, `playwright-core`) into `~/.cache/doorlessai/explainer-video`.
 

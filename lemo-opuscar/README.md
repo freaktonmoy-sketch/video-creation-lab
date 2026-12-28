@@ -6,7 +6,7 @@ Published copy of the [`lemomo-ai/lemo-opuscar`](https://github.com/lemomo-ai/le
 
 - **Skill entry point:** [`SKILL.md`](SKILL.md)
 - **Setup bootstrap script:** [`scripts/setup.sh`](scripts/setup.sh)
-- **Direct link:** `https://github.com/freaktonmoy-sketch/video-creation-lab/tree/main/skills/lemo-opuscar`
+- **Direct link:** `https://github.com/freaktonmoy-sketch/video-creation-lab/tree/main/lemo-opuscar`
 - **Upstream install (Claude Code):**
   ```sh
   claude plugin marketplace add lemomo-ai/lemo-opuscar
@@ -14,7 +14,7 @@ Published copy of the [`lemomo-ai/lemo-opuscar`](https://github.com/lemomo-ai/le
   ```
 - **Manual copy into any agent's skills directory:**
   ```sh
-  cp -r skills/lemo-opuscar ~/.your-agent/skills/lemo-opuscar
+  cp -r lemo-opuscar ~/.your-agent/skills/lemo-opuscar
   ```
 
 ## Video Results & Screenshots
@@ -48,7 +48,7 @@ Published copy of the [`lemomo-ai/lemo-opuscar`](https://github.com/lemomo-ai/le
 ### 3. *দুটি পাতা একটি কুঁড়ি* — Isometric Infographic BN + Voiceover (`47 s`, `1920×1080`, `24 fps`, `9.3 MB`, `-14.4 LUFS`)
 - **Video:** [`results/videos/tea-leaf-to-cup-bn.mp4`](results/videos/tea-leaf-to-cup-bn.mp4)
 - **Source:** [`projects/tea-leaf-to-cup-bn/`](projects/tea-leaf-to-cup-bn/)
-- **Voiceover:** `indic-tiny-tts-bengali` (`female` voice, via [`../../tools/bangla-tts/tts_bn.py`](../../tools/bangla-tts/tts_bn.py))
+- **Voiceover:** `indic-tiny-tts-bengali` (`female` voice, from [`freaktonmoy-sketch/bangla-tts-benchmark`](https://github.com/freaktonmoy-sketch/bangla-tts-benchmark))
 - **Typography:** `Hind Siliguri` Bengali font family
 
 | Opening (`2.0 s`) | ০১ পাতা তোলা (`9.8 s`) | ০২ শুকানো (`15.8 s`) | ০৩ রোলিং (`22.8 s`) |
